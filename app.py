@@ -26,44 +26,136 @@ st.set_page_config(
 db.init_db()
 
 # DESIGN
+
 st.markdown("""
 <style>
+/* Main background */
 .stApp {
-    background: #0b1120;
+    background:
+        radial-gradient(
+            ellipse at 10% 0%,
+            #18264a 0%,
+            transparent 40%
+        ),
+        #0b1020;
     color: #f1f5f9;
 }
-[data-testid="stSidebar"] {
-    background: #111c31;
-}
-[data-testid="stSidebar"] * {
-    color: #e2e8f0;
-}
+
+/* Main content */
 .block-container {
+    max-width: 1450px;
     padding-top: 2rem;
-    padding-bottom: 3rem;
+    padding-bottom: 4rem;
 }
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: #10182b;
+    border-right: 1px solid #26334d;
+}
+
+[data-testid="stSidebar"] h1 {
+    color: #a78bfa;
+}
+
+/* Headings */
+h1 {
+    font-size: 2.5rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -1px;
+    color: #ffffff !important;
+}
+
+h2, h3 {
+    color: #e2e8f0 !important;
+    font-weight: 700 !important;
+}
+
+/* Metric cards */
 div[data-testid="stMetric"] {
-    background: #17243b;
-    padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #263957;
+    background: linear-gradient(
+        145deg,
+        #192642,
+        #111b31
+    );
+    padding: 23px;
+    border: 1px solid #304264;
+    border-radius: 17px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.18);
 }
-.stButton button {
-    background: #2563eb;
+
+div[data-testid="stMetricLabel"] {
+    color: #a5b4fc !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #ffffff !important;
+    font-weight: 800;
+}
+
+/* Buttons */
+.stButton button,
+.stFormSubmitButton button {
+    background: linear-gradient(
+        100deg,
+        #6366f1,
+        #8b5cf6
+    );
     color: white;
-    border-radius: 9px;
     border: none;
-    min-height: 40px;
+    border-radius: 10px;
+    font-weight: 700;
+    min-height: 43px;
+    transition: 0.2s;
 }
-.stButton button:hover {
-    background: #1d4ed8;
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background: #7c3aed;
+    border: none;
     color: white;
 }
-h1, h2, h3 {
-    color: #f8fafc;
+
+/* Inputs */
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] {
+    background: #151f35;
+    border-radius: 10px;
+}
+
+/* Containers */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: #293957;
+    border-radius: 15px;
+}
+
+/* Data tables */
+div[data-testid="stDataFrame"] {
+    border: 1px solid #293957;
+    border-radius: 12px;
+}
+
+/* Chat messages */
+div[data-testid="stChatMessage"] {
+    background: #151f35;
+    border: 1px solid #2b3b5b;
+    border-radius: 15px;
+    padding: 14px;
+}
+
+/* Dividers */
+hr {
+    border-color: #293957;
+}
+
+/* Captions */
+.stCaption {
+    color: #94a3b8 !important;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # SIDEBAR
@@ -390,47 +482,163 @@ elif page == "Оценки":
 
 
 # AI ASSISTANT
+
+# AI ASSISTANT
 elif page == "AI асистент":
 
-    st.header("🤖 AI асистент на учителя")
+    st.title("🤖 AI Teacher Assistant")
 
-    st.write(
-        "Вашият помощник за подготовка на учебни материали."
+    st.caption(
+        "Вашият образователен помощник за въпроси "
+        "и създаване на учебни материали."
     )
 
-    task = st.selectbox(
-        "Какво искате да подготвите?",
-        [
-            "План на урок",
-            "Генериране на тест",
-            "Домашна работа",
-            "Идеи за час",
-            "Друга помощ"
-        ]
-    )
+    tab1, tab2 = st.tabs([
+        "💬 Разговор с асистента",
+        "✨ Създаване на материали"
+    ])
 
-    question = st.text_area(
-        "Въведете тема или въпрос",
-        placeholder="Например: Втората световна война..."
-    )
+    # CHAT MODE
+    with tab1:
 
-    if st.button("✨ Генерирай", use_container_width=True):
+        st.subheader("Попитайте EduAI")
 
-        if question.strip():
-            result = teacher_assistant(question, task)
-            st.session_state["assistant_result"] = result
-        else:
-            st.warning("Моля, въведете тема.")
-
-    if "assistant_result" in st.session_state:
-        st.markdown(st.session_state["assistant_result"])
-
-        st.download_button(
-            "📥 Изтегли резултата",
-            data=st.session_state["assistant_result"],
-            file_name="eduai_material.md",
-            mime="text/markdown"
+        st.write(
+            "Задавайте въпроси по учебни предмети "
+            "и получавайте енциклопедична информация."
         )
+
+        if "chat_history" not in st.session_state:
+            st.session_state.chat_history = []
+
+        if st.button("🗑️ Изчисти разговора"):
+            st.session_state.chat_history = []
+            st.rerun()
+
+        # Suggested questions
+        st.caption("Примерни въпроси:")
+
+        suggestions = [
+            "Какво е фотосинтеза?",
+            "Какво представлява гравитацията?",
+            "Кога започва Втората световна война?"
+        ]
+
+        cols = st.columns(3)
+
+        for i, suggestion in enumerate(suggestions):
+            with cols[i]:
+                if st.button(
+                    suggestion,
+                    key=f"suggestion_{i}"
+                ):
+                    st.session_state.chat_history.append({
+                        "role": "user",
+                        "content": suggestion
+                    })
+
+                    from assistant import answer_question
+
+                    answer = answer_question(suggestion)
+
+                    st.session_state.chat_history.append({
+                        "role": "assistant",
+                        "content": answer
+                    })
+
+                    st.rerun()
+
+        st.divider()
+
+        # Display conversation
+        for message in st.session_state.chat_history:
+
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
+
+        # Chat input
+        prompt = st.chat_input(
+            "Напишете вашия въпрос тук..."
+        )
+
+        if prompt:
+
+            st.session_state.chat_history.append({
+                "role": "user",
+                "content": prompt
+            })
+
+            with st.chat_message("user"):
+                st.markdown(prompt)
+
+            from assistant import answer_question
+
+            with st.chat_message("assistant"):
+
+                with st.spinner("Търся информация..."):
+
+                    answer = answer_question(prompt)
+
+                    st.markdown(answer)
+
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "content": answer
+            })
+
+    # MATERIAL GENERATOR
+    with tab2:
+
+        st.subheader("Създаване на учебни материали")
+
+        task = st.selectbox(
+            "Изберете вид материал",
+            [
+                "План на урок",
+                "Генериране на тест",
+                "Домашна работа",
+                "Идеи за час"
+            ],
+            key="material_task"
+        )
+
+        question = st.text_area(
+            "Тема",
+            placeholder="Например: Фотосинтеза",
+            key="material_question"
+        )
+
+        if st.button(
+            "✨ Създай материал",
+            use_container_width=True
+        ):
+
+            if question.strip():
+
+                result = teacher_assistant(
+                    question,
+                    task
+                )
+
+                st.session_state.material_result = result
+
+            else:
+                st.warning("Въведете тема.")
+
+        if "material_result" in st.session_state:
+
+            st.divider()
+
+            st.markdown(
+                st.session_state.material_result
+            )
+
+            st.download_button(
+                "📥 Изтегли материала",
+                data=st.session_state.material_result,
+                file_name="eduai_material.md",
+                mime="text/markdown"
+            )
 
 
 # SMART CLASSROOM
