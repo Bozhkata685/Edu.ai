@@ -27,135 +27,102 @@ db.init_db()
 
 # DESIGN
 
+
 st.markdown("""
 <style>
-/* Main background */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
 .stApp {
-    background:
-        radial-gradient(
-            ellipse at 10% 0%,
-            #18264a 0%,
-            transparent 40%
-        ),
-        #0b1020;
-    color: #f1f5f9;
+    background: linear-gradient(135deg, #F7F8FC 0%, #F0EEFF 55%, #F2FAFF 100%);
 }
 
-/* Main content */
 .block-container {
-    max-width: 1450px;
     padding-top: 2rem;
-    padding-bottom: 4rem;
+    padding-bottom: 3rem;
+    max-width: 1400px;
 }
 
-/* Sidebar */
 [data-testid="stSidebar"] {
-    background: #10182b;
-    border-right: 1px solid #26334d;
+    background: #FFFFFF;
+    border-right: 1px solid #E9E8F2;
 }
 
 [data-testid="stSidebar"] h1 {
-    color: #a78bfa;
-}
-
-/* Headings */
-h1 {
-    font-size: 2.5rem !important;
-    font-weight: 800 !important;
-    letter-spacing: -1px;
-    color: #ffffff !important;
-}
-
-h2, h3 {
-    color: #e2e8f0 !important;
-    font-weight: 700 !important;
-}
-
-/* Metric cards */
-div[data-testid="stMetric"] {
-    background: linear-gradient(
-        145deg,
-        #192642,
-        #111b31
-    );
-    padding: 23px;
-    border: 1px solid #304264;
-    border-radius: 17px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.18);
-}
-
-div[data-testid="stMetricLabel"] {
-    color: #a5b4fc !important;
-}
-
-div[data-testid="stMetricValue"] {
-    color: #ffffff !important;
+    color: #7057E8;
     font-weight: 800;
 }
 
-/* Buttons */
-.stButton button,
-.stFormSubmitButton button {
-    background: linear-gradient(
-        100deg,
-        #6366f1,
-        #8b5cf6
-    );
+h1, h2, h3 {
+    color: #20243A;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+p, label, span {
+    color: #535A72;
+}
+
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #EAE8F5;
+    box-shadow: 0 5px 20px rgba(50, 40, 100, 0.05);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #747B91;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #7057E8;
+    font-weight: 800;
+}
+
+.stButton > button {
+    background: linear-gradient(135deg, #7057E8, #9278F5);
     color: white;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
+    padding: 0.65rem 1.2rem;
     font-weight: 700;
-    min-height: 43px;
     transition: 0.2s;
 }
 
-.stButton button:hover,
-.stFormSubmitButton button:hover {
-    background: #7c3aed;
-    border: none;
+.stButton > button:hover {
+    background: linear-gradient(135deg, #5C43D0, #8065E8);
     color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(112, 87, 232, 0.25);
 }
 
-/* Inputs */
-.stTextInput input,
-.stTextArea textarea,
-.stSelectbox div[data-baseweb="select"] {
-    background: #151f35;
-    border-radius: 10px;
+input, textarea {
+    border-radius: 10px !important;
 }
 
-/* Containers */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #293957;
+[data-testid="stDataFrame"] {
+    background: white;
     border-radius: 15px;
+    padding: 8px;
 }
 
-/* Data tables */
-div[data-testid="stDataFrame"] {
-    border: 1px solid #293957;
-    border-radius: 12px;
+[data-testid="stChatMessage"] {
+    background: white;
+    border: 1px solid #EAE8F5;
+    border-radius: 16px;
+    padding: 12px;
 }
 
-/* Chat messages */
-div[data-testid="stChatMessage"] {
-    background: #151f35;
-    border: 1px solid #2b3b5b;
-    border-radius: 15px;
-    padding: 14px;
-}
-
-/* Dividers */
 hr {
-    border-color: #293957;
+    border-color: #E8E6F2;
 }
 
-/* Captions */
-.stCaption {
-    color: #94a3b8 !important;
-}
 </style>
 """, unsafe_allow_html=True)
-
 
 
 # SIDEBAR
