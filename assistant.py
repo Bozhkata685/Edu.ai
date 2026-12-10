@@ -1,49 +1,126 @@
 
+
+import json
+import urllib.parse
+import urllib.request
+
+
+def answer_question(question):
+    """Търси образователна информация в българската Wikipedia."""
+
+    question = question.strip()
+
+    if not question:
+        return "Моля, напишете въпрос."
+
+    search_url = (
+        "https://bg.wikipedia.org/w/api.php?"
+        + urllib.parse.urlencode({
+            "action": "query",
+            "list": "search",
+            "srsearch": question,
+            "format": "json",
+            "utf8": 1
+        })
+    )
+
+    try:
+        request = urllib.request.Request(
+            search_url,
+            headers={"User-Agent": "EduAI-SmartTeacher/1.0"}
+        )
+
+        with urllib.request.urlopen(request, timeout=12) as response:
+            data = json.loads(response.read().decode("utf-8"))
+
+        results = data.get("query", {}).get("search", [])
+
+        if not results:
+            return (
+                "Не открих подходяща информация в българската "
+                "енциклопедия. Опитайте с по-конкретен въпрос."
+            )
+
+        title = results[0]["title"]
+
+        summary_url = (
+            "https://bg.wikipedia.org/api/rest_v1/page/summary/"
+            + urllib.parse.quote(title.replace(" ", "_"))
+        )
+
+        request = urllib.request.Request(
+            summary_url,
+            headers={"User-Agent": "EduAI-SmartTeacher/1.0"}
+        )
+
+        with urllib.request.urlopen(request, timeout=12) as response:
+            summary = json.loads(response.read().decode("utf-8"))
+
+        extract = summary.get("extract", "")
+
+        if not extract:
+            return "Не успях да намеря достатъчно информация."
+
+        return (
+            f"### {summary.get('title', title)}\n\n"
+            f"{extract}\n\n"
+            f"**Източник:** [Wikipedia]({summary.get('content_urls', {}).get('desktop', {}).get('page', 'https://bg.wikipedia.org/')})\n\n"
+            "Информацията е енциклопедична. Проверете я и с учебния материал."
+        )
+
+    except Exception:
+        return (
+            "В момента не успях да се свържа с информационния източник. "
+            "Проверете интернет връзката и опитайте отново."
+        )
+
+
 def teacher_assistant(question, task_type):
     question = question.strip()
 
     if not question:
-        return "Моля, въведете тема или въпрос."
+        return "Моля, въведете тема."
 
     if task_type == "План на урок":
         return f"""
 # План на урок: {question}
 
-### 1. Цел на урока
-Учениците да разберат основните понятия по темата.
+### Цели
+- Усвояване на нови знания.
+- Разбиране на основните понятия.
+- Прилагане на наученото.
 
-### 2. Въведение
-Кратък разговор с учениците и представяне на темата.
+### Въведение
+Представяне на темата и въвеждащи въпроси.
 
-### 3. Основна част
-- Представяне на новите знания.
-- Обяснение на важните понятия.
-- Примери от практиката.
-- Дискусия с учениците.
+### Основна част
+- Обяснение на новия материал.
+- Основни понятия.
+- Практически примери.
+- Дискусия.
 
-### 4. Практическа задача
-Учениците изпълняват задача, свързана с {question}.
+### Практическа задача
+Задача, свързана с {question}.
 
-### 5. Обобщение
-Повторение на най-важните знания.
+### Обобщение
+Повторение на основните знания.
 
-### 6. Домашна работа
-Напишете кратко обобщение по темата.
+### Домашна работа
+Кратко обобщение по темата.
 """
 
     elif task_type == "Генериране на тест":
-        return f"""
-# Тест по тема: {question}
+        questions = [
+            f"Какво представлява {question}?",
+            "Кои са основните характеристики?",
+            "Кои са най-важните понятия?",
+            "Дайте практически пример.",
+            "Обяснете темата със свои думи."
+        ]
 
-1. Какво представлява {question}?
-2. Кои са основните характеристики?
-3. Кои са най-важните понятия?
-4. Дайте пример, свързан с темата.
-5. Защо темата е важна?
-
-### Допълнителна задача
-Напишете кратко обяснение на темата със свои думи.
-"""
+        return "# Тест\n\n" + "\n".join(
+            f"{i}. {q}" for i, q in enumerate(questions, 1)
+        )
 
     elif task_type == "Домашна работа":
         return f"""
@@ -51,32 +128,21 @@ def teacher_assistant(question, task_type):
 
 1. Прочетете учебния материал.
 2. Запишете пет основни понятия.
-3. Отговорете на три въпроса по темата.
+3. Отговорете на три въпроса.
 4. Дайте пример от реалния живот.
 5. Направете кратко обобщение.
 """
 
     elif task_type == "Идеи за час":
         return f"""
-# Идеи за учебен час: {question}
+# Идеи за час: {question}
 
 1. Започнете с интересен въпрос.
-2. Организирайте дискусия.
-3. Разделете класа на малки групи.
-4. Дайте практическа задача.
-5. Завършете с кратка викторина.
+2. Организирайте групова дискусия.
+3. Подгответе практическа задача.
+4. Направете кратка викторина.
+5. Завършете с обобщение.
 """
 
-    else:
-        return f"""
-# Помощ за учителя
+    return answer_question(question)
 
-Тема: {question}
-
-За тази тема можете да подготвите:
-- Кратко въведение.
-- Основни понятия.
-- Практически примери.
-- Въпроси към учениците.
-- Обобщение на знанията.
-"""
